@@ -108,4 +108,50 @@ public class LevelGeneratorTest {
         LevelGenerator generator = new LevelGenerator(10, 2);
         generator.loadLevelFromFile(tempFile.getAbsolutePath());
     }
+
+    @Test
+    public void testGenerateRandomLevelWithAiTanks() {
+        LevelGenerator generator = new LevelGenerator(10, 8);
+        LevelGenerator.LevelData data = generator.generateRandomLevel(3, 2);
+
+        assertNotNull(data.getTankPosition());
+        assertNotNull(data.getAiTankPositions());
+        assertNotNull(data.getTreePositions());
+        assertEquals(3, data.getTreePositions().size());
+        assertEquals(2, data.getAiTankPositions().size());
+
+        // Проверяем, что все позиции в пределах поля
+        assertTrue(data.getTankPosition().x >= 0 && data.getTankPosition().x < 10);
+        assertTrue(data.getTankPosition().y >= 0 && data.getTankPosition().y < 8);
+
+        for (GridPoint2 aiPos : data.getAiTankPositions()) {
+            assertTrue(aiPos.x >= 0 && aiPos.x < 10);
+            assertTrue(aiPos.y >= 0 && aiPos.y < 8);
+        }
+
+        for (GridPoint2 treePos : data.getTreePositions()) {
+            assertTrue(treePos.x >= 0 && treePos.x < 10);
+            assertTrue(treePos.y >= 0 && treePos.y < 8);
+        }
+
+        // Проверяем, что нет пересечений позиций
+        assertFalse(data.getAiTankPositions().contains(data.getTankPosition()));
+        assertFalse(data.getTreePositions().contains(data.getTankPosition()));
+
+        for (GridPoint2 aiPos : data.getAiTankPositions()) {
+            assertFalse(data.getTreePositions().contains(aiPos));
+        }
+    }
+
+    @Test
+    public void testGenerateRandomLevelZeroAiTanks() {
+        LevelGenerator generator = new LevelGenerator(10, 8);
+        LevelGenerator.LevelData data = generator.generateRandomLevel(3, 0);
+
+        assertNotNull(data.getTankPosition());
+        assertNotNull(data.getAiTankPositions());
+        assertNotNull(data.getTreePositions());
+        assertEquals(3, data.getTreePositions().size());
+        assertEquals(0, data.getAiTankPositions().size());
+    }
 }

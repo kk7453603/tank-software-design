@@ -21,13 +21,15 @@ public class LevelGenerator {
     }
 
     /**
-     * Генерирует случайный уровень с деревьями и случайной позицией танка.
+     * Генерирует случайный уровень с деревьями и случайными позициями танков.
      * @param treeCount количество деревьев
-     * @return объект LevelData с позициями танка и деревьев
+     * @param aiTankCount количество AI танков
+     * @return объект LevelData с позициями танка игрока, AI танков и деревьев
      */
-    public LevelData generateRandomLevel(int treeCount) {
+    public LevelData generateRandomLevel(int treeCount, int aiTankCount) {
         List<GridPoint2> treePositions = new ArrayList<>();
-        GridPoint2 tankPosition;
+        List<GridPoint2> aiTankPositions = new ArrayList<>();
+        GridPoint2 playerTankPosition;
 
         // Генерируем деревья
         for (int i = 0; i < treeCount; i++) {
@@ -38,12 +40,30 @@ public class LevelGenerator {
             treePositions.add(pos);
         }
 
-        // Генерируем позицию танка, не занятую деревьями
-        do {
-            tankPosition = new GridPoint2(random.nextInt(width), random.nextInt(height));
-        } while (treePositions.contains(tankPosition));
+        // Генерируем позиции AI танков, не занятые деревьями
+        for (int i = 0; i < aiTankCount; i++) {
+            GridPoint2 pos;
+            do {
+                pos = new GridPoint2(random.nextInt(width), random.nextInt(height));
+            } while (treePositions.contains(pos) || aiTankPositions.contains(pos));
+            aiTankPositions.add(pos);
+        }
 
-        return new LevelData(tankPosition, treePositions);
+        // Генерируем позицию танка игрока, не занятую деревьями и AI танками
+        do {
+            playerTankPosition = new GridPoint2(random.nextInt(width), random.nextInt(height));
+        } while (treePositions.contains(playerTankPosition) || aiTankPositions.contains(playerTankPosition));
+
+        return new LevelData(playerTankPosition, aiTankPositions, treePositions);
+    }
+
+    /**
+     * Генерирует случайный уровень с деревьями и случайной позицией танка игрока (для обратной совместимости).
+     * @param treeCount количество деревьев
+     * @return объект LevelData с позициями танка игрока и деревьев
+     */
+    public LevelData generateRandomLevel(int treeCount) {
+        return generateRandomLevel(treeCount, 0);
     }
 
     /**
@@ -82,7 +102,7 @@ public class LevelGenerator {
         }
 
         List<GridPoint2> treePositions = new ArrayList<>();
-        GridPoint2 tankPosition = null;
+        GridPoint2 playerTankPosition = null;
 
         for (int y = 0; y < fileHeight; y++) {
             String line = lines.get(y);
@@ -95,10 +115,10 @@ public class LevelGenerator {
                         treePositions.add(pos);
                         break;
                     case 'X':
-                        if (tankPosition != null) {
+                        if (playerTankPosition != null) {
                             throw new IllegalArgumentException("Найдено более одной позиции танка (X)");
                         }
-                        tankPosition = pos;
+                        playerTankPosition = pos;
                         break;
                     case '_':
                         // Пустая клетка - ничего не делаем
@@ -109,27 +129,33 @@ public class LevelGenerator {
             }
         }
 
-        if (tankPosition == null) {
+        if (playerTankPosition == null) {
             throw new IllegalArgumentException("Позиция танка (X) не найдена в файле уровня");
         }
 
-        return new LevelData(tankPosition, treePositions);
+        return new LevelData(playerTankPosition, new ArrayList<>(), treePositions);
     }
 
     /**
      * Класс для хранения данных уровня: позиция танка и позиции деревьев.
      */
     public static class LevelData {
-        private final GridPoint2 tankPosition;
+        private final GridPoint2 playerTankPosition;
+        private final List<GridPoint2> aiTankPositions;
         private final List<GridPoint2> treePositions;
 
-        public LevelData(GridPoint2 tankPosition, List<GridPoint2> treePositions) {
-            this.tankPosition = tankPosition;
+        public LevelData(GridPoint2 playerTankPosition, List<GridPoint2> aiTankPositions, List<GridPoint2> treePositions) {
+            this.playerTankPosition = playerTankPosition;
+            this.aiTankPositions = aiTankPositions != null ? new ArrayList<>(aiTankPositions) : new ArrayList<>();
             this.treePositions = new ArrayList<>(treePositions);
         }
 
         public GridPoint2 getTankPosition() {
-            return tankPosition;
+            return playerTankPosition;
+        }
+
+        public List<GridPoint2> getAiTankPositions() {
+            return new ArrayList<>(aiTankPositions);
         }
 
         public List<GridPoint2> getTreePositions() {

@@ -1,6 +1,7 @@
 package ru.mipt.bit.platformer;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.ApplicationListener;
@@ -45,6 +46,8 @@ public class GameDesktopLauncher implements ApplicationListener {
     private boolean useRandomLevel = false; // true - случайный уровень, false - из файла
     private String levelFilePath = "src/main/resources/level.txt"; // путь к файлу уровня
 
+    private List<TankAI> aiTanks = new ArrayList<>();
+
     @Override
     public void create() {
         batch = new SpriteBatch();
@@ -72,8 +75,8 @@ public class GameDesktopLauncher implements ApplicationListener {
         // Генерируем или загружаем уровень
         LevelGenerator.LevelData levelData;
         if (useRandomLevel) {
-            levelData = levelGenerator.generateRandomLevel(5); // 5 деревьев
-            System.out.println("Generated random level with " + levelData.getTreePositions().size() + " trees");
+            levelData = levelGenerator.generateRandomLevel(5, 3); // 5 деревьев, 3 AI танка
+            System.out.println("Generated random level with " + levelData.getTreePositions().size() + " trees and " + levelData.getAiTankPositions().size() + " AI tanks");
         } else {
             try {
                 levelData = levelGenerator.loadLevelFromFile(levelFilePath);
@@ -82,11 +85,11 @@ public class GameDesktopLauncher implements ApplicationListener {
             } catch (IOException e) {
                 // Если файл не найден, используем случайный уровень
                 System.err.println("Не удалось загрузить уровень из файла: " + e.getMessage());
-                levelData = levelGenerator.generateRandomLevel(5);
+                levelData = levelGenerator.generateRandomLevel(5, 3);
             } catch (Exception e) {
                 System.err.println("Ошибка при загрузке уровня: " + e.getMessage());
                 e.printStackTrace();
-                levelData = levelGenerator.generateRandomLevel(5);
+                levelData = levelGenerator.generateRandomLevel(5, 3);
             }
         }
 
@@ -97,18 +100,26 @@ public class GameDesktopLauncher implements ApplicationListener {
         // Инициализируем уровень
         gameField.initializeLevel(levelData, blueTankTexture, greenTreeTexture, tileMovement);
 
-        // Получаем танк для обработчика ввода
+        // Получаем танк для обработчика ввода и создаем AI для остальных танков
         List<GameEntity> entities = gameField.getGameEntities();
-        TankModel tankModel = null;
+        TankModel playerTankModel = null;
+        aiTanks.clear();
         for (GameEntity entity : entities) {
             if (entity.getModel() instanceof TankModel) {
-                tankModel = (TankModel) entity.getModel();
-                break;
+                TankModel tankModel = (TankModel) entity.getModel();
+                if (playerTankModel == null) {
+                    // Первый танк - игрок
+                    playerTankModel = tankModel;
+                } else {
+                    // Остальные танки - AI
+                    RandomTankAI ai = new RandomTankAI(tankModel, gameField);
+                    aiTanks.add(ai);
+                }
             }
         }
 
         // Обработчик ввода от пользователя
-        inputHandler = new InputHandler(tankModel, gameField);
+        inputHandler = new InputHandler(playerTankModel, gameField);
     }
 
     @Override
@@ -121,6 +132,11 @@ public class GameDesktopLauncher implements ApplicationListener {
         float deltaTime = Gdx.graphics.getDeltaTime();
 
         inputHandler.handleInput(deltaTime);
+
+        // Обработка AI танков
+        for (TankAI ai : aiTanks) {
+            ai.getNextCommand();
+        }
 
         gameField.updateGameObjects(deltaTime);
 
@@ -177,27 +193,35 @@ public class GameDesktopLauncher implements ApplicationListener {
 
         LevelGenerator.LevelData levelData;
         if (useRandomLevel) {
-            levelData = levelGenerator.generateRandomLevel(5);
+            levelData = levelGenerator.generateRandomLevel(5, 3);
         } else {
             try {
                 levelData = levelGenerator.loadLevelFromFile(levelFilePath);
             } catch (IOException e) {
                 System.err.println("Не удалось загрузить уровень из файла: " + e.getMessage());
-                levelData = levelGenerator.generateRandomLevel(5);
+                levelData = levelGenerator.generateRandomLevel(5, 3);
             }
         }
 
         gameField.initializeLevel(levelData, blueTankTexture, greenTreeTexture, tileMovement);
 
-        // Обновляем ссылку на танк в inputHandler
+        // Обновляем ссылку на танк в inputHandler и AI танки
         List<GameEntity> entities = gameField.getGameEntities();
-        TankModel tankModel = null;
+        TankModel playerTankModel = null;
+        aiTanks.clear();
         for (GameEntity entity : entities) {
             if (entity.getModel() instanceof TankModel) {
-                tankModel = (TankModel) entity.getModel();
-                break;
+                TankModel tankModel = (TankModel) entity.getModel();
+                if (playerTankModel == null) {
+                    // Первый танк - игрок
+                    playerTankModel = tankModel;
+                } else {
+                    // Остальные танки - AI
+                    RandomTankAI ai = new RandomTankAI(tankModel, gameField);
+                    aiTanks.add(ai);
+                }
             }
         }
-        inputHandler = new InputHandler(tankModel, gameField);
+        inputHandler = new InputHandler(playerTankModel, gameField);
     }
 }

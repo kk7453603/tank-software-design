@@ -2,7 +2,7 @@ package ru.mipt.bit.platformer.util;
 
 import com.badlogic.gdx.math.GridPoint2;
 
-public class TankModel extends GameObjectModel implements Movable {
+public class TankModel extends GameObjectModel implements Movable, PositionOccupier {
     private GridPoint2 destinationCoordinates;
     private float movementProgress;
     private final float movementSpeed;
@@ -52,5 +52,18 @@ public class TankModel extends GameObjectModel implements Movable {
 
     public float getMovementProgress() {
         return movementProgress;
+    }
+
+    @Override
+    public boolean occupiesPosition(GridPoint2 position) {
+        // Танк занимает текущую позицию
+        if (coordinates.equals(position)) {
+            return true;
+        }
+        // Во время движения танк также занимает целевую позицию
+        if (!isMovementComplete() && destinationCoordinates.equals(position)) {
+            return true;
+        }
+        return false;
     }
 }
