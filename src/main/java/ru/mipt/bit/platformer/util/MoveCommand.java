@@ -34,9 +34,8 @@ public class MoveCommand implements Command {
             return false; // Выход за границы уровня
         }
 
-        // Проверка коллизий (включая текущую и целевую позиции)
-        if (field.isPositionOccupied(newPosition) || 
-            field.isPositionOccupied(movable.getCoordinates())) {
+        // Проверка коллизий - только целевая позиция должна быть свободна
+        if (field.isPositionOccupied(newPosition)) {
             return false; // Позиция занята
         }
 

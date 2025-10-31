@@ -43,7 +43,7 @@ public class GameDesktopLauncher implements ApplicationListener {
     private InputHandler inputHandler;
 
     private LevelGenerator levelGenerator;
-    private boolean useRandomLevel = false; // true - случайный уровень, false - из файла
+    private boolean useRandomLevel = true; // true - случайный уровень, false - из файла
     private String levelFilePath = "src/main/resources/level.txt"; // путь к файлу уровня
 
     private List<TankAI> aiTanks = new ArrayList<>();
@@ -75,7 +75,7 @@ public class GameDesktopLauncher implements ApplicationListener {
         // Генерируем или загружаем уровень
         LevelGenerator.LevelData levelData;
         if (useRandomLevel) {
-            levelData = levelGenerator.generateRandomLevel(5, 3); // 5 деревьев, 3 AI танка
+            levelData = levelGenerator.generateRandomLevel(5, 1); // 5 деревьев, 1 AI танк
             System.out.println("Generated random level with " + levelData.getTreePositions().size() + " trees and " + levelData.getAiTankPositions().size() + " AI tanks");
         } else {
             try {
@@ -85,11 +85,11 @@ public class GameDesktopLauncher implements ApplicationListener {
             } catch (IOException e) {
                 // Если файл не найден, используем случайный уровень
                 System.err.println("Не удалось загрузить уровень из файла: " + e.getMessage());
-                levelData = levelGenerator.generateRandomLevel(5, 3);
+                levelData = levelGenerator.generateRandomLevel(5, 1);
             } catch (Exception e) {
                 System.err.println("Ошибка при загрузке уровня: " + e.getMessage());
                 e.printStackTrace();
-                levelData = levelGenerator.generateRandomLevel(5, 3);
+                levelData = levelGenerator.generateRandomLevel(5, 1);
             }
         }
 
@@ -135,6 +135,7 @@ public class GameDesktopLauncher implements ApplicationListener {
 
         // Обработка AI танков
         for (TankAI ai : aiTanks) {
+            ai.update(deltaTime);
             ai.getNextCommand();
         }
 
@@ -193,13 +194,13 @@ public class GameDesktopLauncher implements ApplicationListener {
 
         LevelGenerator.LevelData levelData;
         if (useRandomLevel) {
-            levelData = levelGenerator.generateRandomLevel(5, 3);
+            levelData = levelGenerator.generateRandomLevel(5, 1);
         } else {
             try {
                 levelData = levelGenerator.loadLevelFromFile(levelFilePath);
             } catch (IOException e) {
                 System.err.println("Не удалось загрузить уровень из файла: " + e.getMessage());
-                levelData = levelGenerator.generateRandomLevel(5, 3);
+                levelData = levelGenerator.generateRandomLevel(5, 1);
             }
         }
 

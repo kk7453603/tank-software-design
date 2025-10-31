@@ -5,4 +5,5 @@ package ru.mipt.bit.platformer.util;
  */
 public interface TankAI {
     Command getNextCommand();
+    void update(float deltaTime);
 }

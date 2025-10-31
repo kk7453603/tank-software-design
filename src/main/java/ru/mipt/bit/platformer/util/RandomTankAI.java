@@ -9,7 +9,7 @@ public class RandomTankAI implements TankAI {
     private final Movable movable;
     private final Field field;
     private final Random random;
-    private final float decisionInterval = 2.0f; // секунды между принятием решений
+    private final float decisionInterval = 0.5f; // секунды между принятием решений
     private float timeSinceLastDecision = 0f;
 
     public RandomTankAI(Movable movable, Field field) {
@@ -24,8 +24,6 @@ public class RandomTankAI implements TankAI {
             return null; // Танк еще движется, ждем завершения
         }
 
-        timeSinceLastDecision += 1f/60f; // Приблизительно 60 FPS
-
         if (timeSinceLastDecision < decisionInterval) {
             return null; // Не время принимать новое решение
         }
@@ -36,15 +34,23 @@ public class RandomTankAI implements TankAI {
         Direction[] directions = Direction.values();
         Direction randomDirection = directions[random.nextInt(directions.length)];
 
+        System.out.println("AI Tank at " + movable.getCoordinates() + " trying to move " + randomDirection);
+
         // Создаем команду движения
         Command moveCommand = new MoveCommand(movable, field, randomDirection);
 
         // Если команда не может быть выполнена (столкновение, границы), возвращаем null
         if (!moveCommand.execute()) {
+            System.out.println("AI Tank move failed - collision or boundary");
             return null;
         }
 
+        System.out.println("AI Tank moved successfully to " + movable.getCoordinates());
         // Если движение прошло успешно, команда уже выполнена в TankModel
         return moveCommand;
+    }
+
+    public void update(float deltaTime) {
+        timeSinceLastDecision += deltaTime;
     }
 }
