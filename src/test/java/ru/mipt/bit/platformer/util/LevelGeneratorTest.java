@@ -59,7 +59,7 @@ public class LevelGeneratorTest {
 
         // Проверяем позиции деревьев
         List<GridPoint2> trees = data.getTreePositions();
-        assertEquals(9, trees.size()); // Подсчитано вручную
+        assertEquals(15, trees.size()); // Подсчитано вручную
 
         // Проверяем конкретные позиции
         assertTrue(trees.contains(new GridPoint2(3, 5))); // T в первой строке

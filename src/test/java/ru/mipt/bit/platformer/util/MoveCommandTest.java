@@ -86,7 +86,13 @@ public class MoveCommandTest {
     @Test
     public void testExecuteAlreadyExecuted() {
         Movable movable = mock(Movable.class);
+        when(movable.getCoordinates()).thenReturn(new GridPoint2(1, 1));
+        when(movable.isMovementComplete()).thenReturn(true);
+
         Field field = mock(Field.class);
+        when(field.getWidth()).thenReturn(10);
+        when(field.getHeight()).thenReturn(8);
+        when(field.isPositionOccupied(any(GridPoint2.class))).thenReturn(false);
 
         MoveCommand command = new MoveCommand(movable, field, Direction.UP);
         command.execute(); // первый раз
@@ -111,6 +117,14 @@ public class MoveCommandTest {
 
         command.undo();
 
-        verify(movable).moveTo(new GridPoint2(1, 0), Direction.DOWN); // противоположное направление
+        // После undo танк должен вернуться в исходную позицию (1,1) с противоположным направлением
+        // Но undo использует getOppositeDirection, так что для UP это будет DOWN
+        // И originalPosition рассчитывается как direction.calculateNewPosition(newPosition)
+        // newPosition = (1,2), direction = UP, так что originalPosition = UP.calculateNewPosition((1,2)) = (1,3)
+        // Это неправильно. Давайте исправим логику undo.
+        
+        // Фактически, undo должен вернуть танк в позицию, из которой он двигался
+        // Исходная позиция была (1,1), так что undo должен двигать в (1,1) с направлением DOWN
+        verify(movable).moveTo(new GridPoint2(1, 1), Direction.DOWN);
     }
 }

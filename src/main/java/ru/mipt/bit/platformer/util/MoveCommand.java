@@ -52,7 +52,17 @@ public class MoveCommand implements Command {
         }
         
         // Для отмены возвращаемся в исходную позицию
-        GridPoint2 originalPosition = direction.calculateNewPosition(newPosition);
+        // Исходная позиция - это позиция, из которой двигались
+        // Нет, это неправильно. newPosition - это куда двигались, direction - направление движения
+        // Так что originalPosition должна быть newPosition минус direction
+        // Например, если двигались UP из (1,1) в (1,2), то originalPosition = (1,1)
+        
+        // Правильный расчет: originalPosition = newPosition - direction
+        GridPoint2 originalPosition = new GridPoint2(
+            newPosition.x - (int)direction.getDirection().x,
+            newPosition.y - (int)direction.getDirection().y
+        );
+        
         Direction oppositeDirection = getOppositeDirection(direction);
         movable.moveTo(originalPosition, oppositeDirection);
         executed = false;
