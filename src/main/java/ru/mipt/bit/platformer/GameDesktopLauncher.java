@@ -41,12 +41,14 @@ public class GameDesktopLauncher implements ApplicationListener {
     private TreeView treeView;
     private GameEntity treeEntity;
     private InputHandler inputHandler;
+    private ToggleHealthDisplayCommand toggleHealthCommand;
 
     private LevelGenerator levelGenerator;
     private boolean useRandomLevel = true; // true - случайный уровень, false - из файла
     private String levelFilePath = "src/main/resources/level.txt"; // путь к файлу уровня
 
     private List<TankAI> aiTanks = new ArrayList<>();
+    private boolean showHealthBars = true;
 
     @Override
     public void create() {
@@ -99,6 +101,7 @@ public class GameDesktopLauncher implements ApplicationListener {
 
         // Инициализируем уровень
         gameField.initializeLevel(levelData, blueTankTexture, greenTreeTexture, tileMovement);
+        gameField.setShowHealthBars(showHealthBars);
 
         // Получаем танк для обработчика ввода и создаем AI для остальных танков
         List<GameEntity> entities = gameField.getGameEntities();
@@ -120,6 +123,9 @@ public class GameDesktopLauncher implements ApplicationListener {
 
         // Обработчик ввода от пользователя
         inputHandler = new InputHandler(playerTankModel, gameField);
+
+        // Команда для переключения отображения здоровья
+        toggleHealthCommand = new ToggleHealthDisplayCommand(gameField);
     }
 
     @Override
@@ -132,6 +138,11 @@ public class GameDesktopLauncher implements ApplicationListener {
         float deltaTime = Gdx.graphics.getDeltaTime();
 
         inputHandler.handleInput(deltaTime);
+
+        // Обработка клавиши L для переключения отображения здоровья
+        if (Gdx.input.isKeyJustPressed(L)) {
+            toggleHealthCommand.execute();
+        }
 
         // Обработка AI танков
         for (TankAI ai : aiTanks) {
