@@ -14,6 +14,7 @@ public class GameField implements Field {
     private final MapRenderer levelRenderer;
     private final TiledMapTileLayer groundLayer;
     private final List<GameEntity> gameEntities;
+    private boolean showHealthBars = true;
 
     public GameField(MapRenderer levelRenderer, TiledMapTileLayer groundLayer) {
         this.levelRenderer = levelRenderer;
@@ -72,6 +73,20 @@ public class GameField implements Field {
         return groundLayer.getHeight();
     }
 
+    public void setShowHealthBars(boolean showHealthBars) {
+        this.showHealthBars = showHealthBars;
+        // Обновляем все декораторы танков
+        for (GameEntity entity : gameEntities) {
+            if (entity.getView() instanceof HealthBarDecorator) {
+                ((HealthBarDecorator) entity.getView()).setShowHealth(showHealthBars);
+            }
+        }
+    }
+
+    public boolean isShowHealthBars() {
+        return showHealthBars;
+    }
+
     public void initializeLevel(LevelGenerator.LevelData levelData, Texture tankTexture, Texture treeTexture, TileMovement tileMovement) {
         // Очищаем существующие сущности
         gameEntities.clear();
@@ -79,14 +94,18 @@ public class GameField implements Field {
         // Создаем танк игрока
         TankModel playerTankModel = new TankModel(levelData.getTankPosition(), 0.4f);
         TankView playerTankView = new TankView(playerTankModel, new TextureRegion(tankTexture), groundLayer, tileMovement);
-        GameEntity playerTankEntity = new GameEntity(playerTankModel, playerTankView);
+        HealthBarDecorator playerTankDecorator = new HealthBarDecorator(playerTankView, playerTankModel, groundLayer);
+        playerTankDecorator.setShowHealth(showHealthBars);
+        GameEntity playerTankEntity = new GameEntity(playerTankModel, playerTankDecorator);
         addGameEntity(playerTankEntity);
 
         // Создаем AI танки
         for (GridPoint2 aiTankPos : levelData.getAiTankPositions()) {
             TankModel aiTankModel = new TankModel(aiTankPos, 0.4f);
             TankView aiTankView = new TankView(aiTankModel, new TextureRegion(tankTexture), groundLayer, tileMovement);
-            GameEntity aiTankEntity = new GameEntity(aiTankModel, aiTankView);
+            HealthBarDecorator aiTankDecorator = new HealthBarDecorator(aiTankView, aiTankModel, groundLayer);
+            aiTankDecorator.setShowHealth(showHealthBars);
+            GameEntity aiTankEntity = new GameEntity(aiTankModel, aiTankDecorator);
             addGameEntity(aiTankEntity);
         }
 

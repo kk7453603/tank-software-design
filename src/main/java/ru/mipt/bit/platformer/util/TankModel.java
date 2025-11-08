@@ -1,17 +1,20 @@
 package ru.mipt.bit.platformer.util;
 
 import com.badlogic.gdx.math.GridPoint2;
+import java.util.Random;
 
 public class TankModel extends GameObjectModel implements Movable, PositionOccupier {
     private GridPoint2 destinationCoordinates;
     private float movementProgress;
     private final float movementSpeed;
+    private int health;
 
     public TankModel(GridPoint2 coordinates, float movementSpeed) {
         super(coordinates);
         this.destinationCoordinates = new GridPoint2(coordinates);
         this.movementProgress = 1f;
         this.movementSpeed = movementSpeed;
+        this.health = new Random().nextInt(21) + 80; // Random health from 80 to 100
     }
 
     @Override
@@ -52,6 +55,14 @@ public class TankModel extends GameObjectModel implements Movable, PositionOccup
 
     public float getMovementProgress() {
         return movementProgress;
+    }
+
+    public int getHealth() {
+        return health;
+    }
+
+    public void setHealth(int health) {
+        this.health = health;
     }
 
     @Override
