@@ -14,7 +14,12 @@ public abstract class GameObjectView {
     public GameObjectView(GameObjectModel model, TextureRegion graphics, TiledMapTileLayer groundLayer) {
         this.model = model;
         this.graphics = graphics;
-        this.rectangle = GdxGameUtils.createBoundingRectangle(graphics);
+        if (graphics != null) {
+            this.rectangle = GdxGameUtils.createBoundingRectangle(graphics);
+        } else {
+            // Создаем заглушку для rectangle если graphics null
+            this.rectangle = new Rectangle(0, 0, 32, 32); // Размер по умолчанию
+        }
         updateRectanglePosition(groundLayer);
     }
 
@@ -23,7 +28,9 @@ public abstract class GameObjectView {
     }
 
     public void render(Batch batch) {
-        GdxGameUtils.drawTextureRegionUnscaled(batch, graphics, rectangle, model.rotation);
+        if (graphics != null) {
+            GdxGameUtils.drawTextureRegionUnscaled(batch, graphics, rectangle, model.rotation);
+        }
     }
 
     public void setPosition(GridPoint2 newPosition, TiledMapTileLayer groundLayer) {

@@ -2,7 +2,7 @@ package ru.mipt.bit.platformer.util;
 
 import com.badlogic.gdx.math.GridPoint2;
 
-public class TankModel extends GameObjectModel implements Movable, PositionOccupier {
+public class TankModel extends GameObjectModel implements Movable, PositionOccupier, Shootable {
     private GridPoint2 destinationCoordinates;
     private float movementProgress;
     private final float movementSpeed;
@@ -82,5 +82,16 @@ public class TankModel extends GameObjectModel implements Movable, PositionOccup
 
     public int getHealth() {
         return health;
+    }
+
+    @Override
+    public Direction getDirection() {
+        // Определяем направление на основе rotation
+        for (Direction dir : Direction.values()) {
+            if (dir.getRotation() == this.rotation) {
+                return dir;
+            }
+        }
+        return Direction.UP; // По умолчанию
     }
 }

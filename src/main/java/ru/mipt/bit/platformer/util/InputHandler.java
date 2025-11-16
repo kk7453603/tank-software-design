@@ -28,8 +28,8 @@ public class InputHandler {
         if (com.badlogic.gdx.Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.SPACE)) {
             if (movable instanceof Shootable) {
                 Shootable shooter = (Shootable) movable;
-                // Создаем команду стрельбы
-                ShootCommand shootCommand = new ShootCommand(shooter, (GameField) field, shooter.getDirection());
+                // Создаем команду стрельбы с groundLayer
+                ShootCommand shootCommand = new ShootCommand(shooter, (GameField) field, shooter.getDirection(), null, ((GameField) field).getGroundLayer());
                 shootCommand.execute();
             }
         }

@@ -37,7 +37,7 @@ public class RandomTankAI implements TankAI {
             // Стрельба
             Shootable shooter = (Shootable) movable;
             System.out.println("AI Tank at " + movable.getCoordinates() + " trying to shoot " + shooter.getDirection());
-            ShootCommand shootCommand = new ShootCommand(shooter, (GameField) field, shooter.getDirection());
+            ShootCommand shootCommand = new ShootCommand(shooter, (GameField) field, shooter.getDirection(), null, ((GameField) field).getGroundLayer());
             if (shootCommand.execute()) {
                 System.out.println("AI Tank shot successfully");
                 return shootCommand;
