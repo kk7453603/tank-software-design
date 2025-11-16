@@ -53,7 +53,9 @@ public class ShootCommand implements Command {
         System.out.println("Creating bullet at position: " + bulletStartPos + " direction: " + direction);
         BulletModel bulletModel = new BulletModel(bulletStartPos, direction, gameField, null);
         System.out.println("BulletModel created, creating BulletView...");
-        BulletView bulletView = new BulletView(bulletModel, bulletTexture != null ? new TextureRegion(bulletTexture) : null, groundLayer != null ? groundLayer : gameField.getGroundLayer());
+        // Создаем простую текстуру для пули (пока что используем заглушку)
+        TextureRegion bulletGraphics = bulletTexture != null ? new TextureRegion(bulletTexture) : null;
+        BulletView bulletView = new BulletView(bulletModel, bulletGraphics, groundLayer != null ? groundLayer : gameField.getGroundLayer());
         System.out.println("BulletView created, creating GameEntity...");
         GameEntity bulletEntity = new GameEntity(bulletModel, bulletView);
         bulletModel.setBulletEntity(bulletEntity);

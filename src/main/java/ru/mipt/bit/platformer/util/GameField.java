@@ -24,6 +24,7 @@ public class GameField implements Field, Observable {
 
     public void addGameEntity(GameEntity gameEntity) {
         gameEntities.add(gameEntity);
+        System.out.println("Added GameEntity to game field: " + gameEntity.getModel().getClass().getSimpleName() + " at " + gameEntity.getModel().getCoordinates());
         notifyObservers("entity_added", gameEntity);
     }
 
@@ -40,6 +41,9 @@ public class GameField implements Field, Observable {
     public void renderGameObjects(Batch batch) {
         for (GameEntity gameEntity : gameEntities) {
             gameEntity.render(batch);
+            if (gameEntity.getModel() instanceof BulletModel) {
+                System.out.println("Rendering bullet at position: " + gameEntity.getModel().getCoordinates());
+            }
         }
     }
 
@@ -93,7 +97,7 @@ public class GameField implements Field, Observable {
         return groundLayer.getHeight();
     }
 
-    public void initializeLevel(LevelGenerator.LevelData levelData, Texture tankTexture, Texture treeTexture, TileMovement tileMovement) {
+    public void initializeLevel(LevelGenerator.LevelData levelData, Texture tankTexture, Texture treeTexture, Texture bulletTexture, TileMovement tileMovement) {
         // Очищаем существующие сущности
         gameEntities.clear();
 

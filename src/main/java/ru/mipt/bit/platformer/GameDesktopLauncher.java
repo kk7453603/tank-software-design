@@ -47,6 +47,7 @@ public class GameDesktopLauncher implements ApplicationListener {
     private String levelFilePath = "src/main/resources/level.txt"; // путь к файлу уровня
 
     private List<TankAI> aiTanks = new ArrayList<>();
+    private Texture bulletTexture;
 
     @Override
     public void create() {
@@ -96,9 +97,10 @@ public class GameDesktopLauncher implements ApplicationListener {
         // Загружаем текстуры
         Texture blueTankTexture = new Texture("images/tank_blue.png");
         Texture greenTreeTexture = new Texture("images/greenTree.png");
+        bulletTexture = new Texture("images/tank_bullet.png");
 
         // Инициализируем уровень
-        gameField.initializeLevel(levelData, blueTankTexture, greenTreeTexture, tileMovement);
+        gameField.initializeLevel(levelData, blueTankTexture, greenTreeTexture, bulletTexture, tileMovement);
 
         // Получаем танк для обработчика ввода и создаем AI для остальных танков
         List<GameEntity> entities = gameField.getGameEntities();
@@ -119,7 +121,7 @@ public class GameDesktopLauncher implements ApplicationListener {
         }
 
         // Обработчик ввода от пользователя
-        inputHandler = new InputHandler(playerTankModel, gameField);
+        inputHandler = new InputHandler(playerTankModel, gameField, new TextureRegion(bulletTexture));
     }
 
     @Override
@@ -191,6 +193,7 @@ public class GameDesktopLauncher implements ApplicationListener {
         // Перезагружаем уровень
         Texture blueTankTexture = new Texture("images/tank_blue.png");
         Texture greenTreeTexture = new Texture("images/greenTree.png");
+        Texture bulletTexture = new Texture("images/tank_bullet.png");
 
         LevelGenerator.LevelData levelData;
         if (useRandomLevel) {
@@ -204,7 +207,7 @@ public class GameDesktopLauncher implements ApplicationListener {
             }
         }
 
-        gameField.initializeLevel(levelData, blueTankTexture, greenTreeTexture, tileMovement);
+        gameField.initializeLevel(levelData, blueTankTexture, greenTreeTexture, bulletTexture, tileMovement);
 
         // Обновляем ссылку на танк в inputHandler и AI танки
         List<GameEntity> entities = gameField.getGameEntities();
@@ -223,6 +226,6 @@ public class GameDesktopLauncher implements ApplicationListener {
                 }
             }
         }
-        inputHandler = new InputHandler(playerTankModel, gameField);
+        inputHandler = new InputHandler(playerTankModel, gameField, new TextureRegion(bulletTexture));
     }
 }

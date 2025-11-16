@@ -12,6 +12,7 @@ public class BulletView extends GameObjectView {
     public BulletView(BulletModel model, TextureRegion graphics, TiledMapTileLayer groundLayer) {
         super(model, graphics, groundLayer);
         this.groundLayer = groundLayer;
+        System.out.println("BulletView created for bullet at position: " + model.getCoordinates());
     }
 
     @Override

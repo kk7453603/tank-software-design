@@ -1,14 +1,17 @@
 package ru.mipt.bit.platformer.util;
 
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.GridPoint2;
 
 public class InputHandler {
     private final Movable movable;
     private final Field field;
+    private final TextureRegion bulletTexture;
 
-    public InputHandler(Movable movable, Field field) {
+    public InputHandler(Movable movable, Field field, TextureRegion bulletTexture) {
         this.movable = movable;
         this.field = field;
+        this.bulletTexture = bulletTexture;
     }
 
     public void handleInput(float deltaTime) {
@@ -29,7 +32,7 @@ public class InputHandler {
             if (movable instanceof Shootable) {
                 Shootable shooter = (Shootable) movable;
                 // Создаем команду стрельбы с groundLayer
-                ShootCommand shootCommand = new ShootCommand(shooter, (GameField) field, shooter.getDirection(), null, ((GameField) field).getGroundLayer());
+                ShootCommand shootCommand = new ShootCommand(shooter, (GameField) field, shooter.getDirection(), bulletTexture, ((GameField) field).getGroundLayer());
                 shootCommand.execute();
             }
         }

@@ -30,6 +30,10 @@ public abstract class GameObjectView {
     public void render(Batch batch) {
         if (graphics != null) {
             GdxGameUtils.drawTextureRegionUnscaled(batch, graphics, rectangle, model.rotation);
+        } else {
+            // Для объектов без текстуры (например, пуль) пока что выводим лог
+            // В будущем можно добавить ShapeRenderer для рисования простых фигур
+            System.out.println("Rendering bullet at position: " + rectangle);
         }
     }
 
