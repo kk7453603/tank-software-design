@@ -6,6 +6,7 @@ public class TankModel extends GameObjectModel implements Movable, PositionOccup
     private GridPoint2 destinationCoordinates;
     private float movementProgress;
     private final float movementSpeed;
+    private int health = 3; // Жизни танка
 
     public TankModel(GridPoint2 coordinates, float movementSpeed) {
         super(coordinates);
@@ -65,5 +66,21 @@ public class TankModel extends GameObjectModel implements Movable, PositionOccup
             return true;
         }
         return false;
+    }
+
+    // Методы для работы с жизнями
+    public void takeDamage(int damage) {
+        health -= damage;
+        if (health < 0) {
+            health = 0;
+        }
+    }
+
+    public boolean isAlive() {
+        return health > 0;
+    }
+
+    public int getHealth() {
+        return health;
     }
 }

@@ -30,6 +30,23 @@ public class RandomTankAI implements TankAI {
 
         timeSinceLastDecision = 0f;
 
+        // Случайно выбираем действие: движение или стрельба
+        boolean shouldShoot = random.nextBoolean(); // 50% шанс стрельбы
+
+        if (shouldShoot && movable instanceof Shootable) {
+            // Стрельба
+            Shootable shooter = (Shootable) movable;
+            System.out.println("AI Tank at " + movable.getCoordinates() + " trying to shoot " + shooter.getDirection());
+            ShootCommand shootCommand = new ShootCommand(shooter, (GameField) field, shooter.getDirection());
+            if (shootCommand.execute()) {
+                System.out.println("AI Tank shot successfully");
+                return shootCommand;
+            } else {
+                System.out.println("AI Tank shoot failed");
+                // Если стрельба не удалась, попробуем двигаться
+            }
+        }
+
         // Выбираем случайное направление
         Direction[] directions = Direction.values();
         Direction randomDirection = directions[random.nextInt(directions.length)];

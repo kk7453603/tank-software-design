@@ -24,6 +24,14 @@ public class InputHandler {
             }
         }
 
-        // TODO: Add shooting handler for space key
+        // Обработка стрельбы по пробелу
+        if (com.badlogic.gdx.Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.SPACE)) {
+            if (movable instanceof Shootable) {
+                Shootable shooter = (Shootable) movable;
+                // Создаем команду стрельбы
+                ShootCommand shootCommand = new ShootCommand(shooter, (GameField) field, shooter.getDirection());
+                shootCommand.execute();
+            }
+        }
     }
 }

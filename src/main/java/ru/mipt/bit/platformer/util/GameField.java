@@ -10,10 +10,11 @@ import com.badlogic.gdx.math.GridPoint2;
 import java.util.ArrayList;
 import java.util.List;
 
-public class GameField implements Field {
+public class GameField implements Field, Observable {
     private final MapRenderer levelRenderer;
     private final TiledMapTileLayer groundLayer;
     private final List<GameEntity> gameEntities;
+    private final List<Observer> observers = new ArrayList<>();
 
     public GameField(MapRenderer levelRenderer, TiledMapTileLayer groundLayer) {
         this.levelRenderer = levelRenderer;
@@ -23,6 +24,13 @@ public class GameField implements Field {
 
     public void addGameEntity(GameEntity gameEntity) {
         gameEntities.add(gameEntity);
+        notifyObservers("entity_added", gameEntity);
+    }
+
+    public void removeGameEntity(GameEntity gameEntity) {
+        if (gameEntities.remove(gameEntity)) {
+            notifyObservers("entity_removed", gameEntity);
+        }
     }
 
     public void renderLevel() {
@@ -36,8 +44,21 @@ public class GameField implements Field {
     }
 
     public void updateGameObjects(float deltaTime) {
-        for (GameEntity gameEntity : gameEntities) {
+        // Создаем копию списка для безопасной итерации
+        List<GameEntity> entitiesToRemove = new ArrayList<>();
+        for (GameEntity gameEntity : new ArrayList<>(gameEntities)) {
             gameEntity.update(deltaTime);
+            // Проверяем, нужно ли удалить объект (например, пулю)
+            if (gameEntity.getModel() instanceof BulletModel) {
+                BulletModel bullet = (BulletModel) gameEntity.getModel();
+                if (bullet.shouldBeRemoved()) {
+                    entitiesToRemove.add(gameEntity);
+                }
+            }
+        }
+        // Удаляем объекты после итерации
+        for (GameEntity entity : entitiesToRemove) {
+            removeGameEntity(entity);
         }
     }
 
@@ -96,6 +117,24 @@ public class GameField implements Field {
             TreeView treeView = new TreeView(treeModel, new TextureRegion(treeTexture), groundLayer);
             GameEntity treeEntity = new GameEntity(treeModel, treeView);
             addGameEntity(treeEntity);
+        }
+    }
+
+    // Методы паттерна Наблюдатель
+    @Override
+    public void addObserver(Observer observer) {
+        observers.add(observer);
+    }
+
+    @Override
+    public void removeObserver(Observer observer) {
+        observers.remove(observer);
+    }
+
+    @Override
+    public void notifyObservers(String event, Object data) {
+        for (Observer observer : observers) {
+            observer.update(this, event, data);
         }
     }
 }
