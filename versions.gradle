@@ -1,5 +1,6 @@
 def versions = [:]
 versions.gdx = '1.9.11'
+versions.spring = '5.3.23'
 
 def deps = [:]
 
@@ -9,4 +10,12 @@ gdx.backend_lwjgl3 = "com.badlogicgames.gdx:gdx-backend-lwjgl3:$versions.gdx"
 gdx.platform_desktop = "com.badlogicgames.gdx:gdx-platform:$versions.gdx:natives-desktop"
 deps.gdx = gdx
 
+def spring = [:]
+spring.core = "org.springframework:spring-core:$versions.spring"
+spring.context = "org.springframework:spring-context:$versions.spring"
+spring.beans = "org.springframework:spring-beans:$versions.spring"
+spring.expression = "org.springframework:spring-expression:$versions.spring"
+deps.spring = spring
+
 ext.deps = deps
+ext.versions = versions

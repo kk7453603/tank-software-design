@@ -20,6 +20,9 @@ import com.badlogic.gdx.math.GridPoint2;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.Rectangle;
 import ru.mipt.bit.platformer.util.*;
+import ru.mipt.bit.platformer.config.GameConfig;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 import static com.badlogic.gdx.Input.Keys.*;
 import static com.badlogic.gdx.graphics.GL20.GL_COLOR_BUFFER_BIT;
@@ -34,20 +37,16 @@ public class GameDesktopLauncher implements ApplicationListener {
     private TileMovement tileMovement;
 
     private GameField gameField;
-    private TankModel tankModel;
-    private TankView tankView;
-    private GameEntity tankEntity;
-    private TreeModel treeModel;
-    private TreeView treeView;
-    private GameEntity treeEntity;
-    private InputHandler inputHandler;
-
     private LevelGenerator levelGenerator;
+    private GameObjectFactory gameObjectFactory;
+    private GameService gameService;
+
     private boolean useRandomLevel = true; // true - случайный уровень, false - из файла
     private String levelFilePath = "src/main/resources/level.txt"; // путь к файлу уровня
 
-    private List<TankAI> aiTanks = new ArrayList<>();
-    private Texture bulletTexture;
+    public GameDesktopLauncher(GameService gameService) {
+        this.gameService = gameService;
+    }
 
     @Override
     public void create() {
@@ -64,65 +63,30 @@ public class GameDesktopLauncher implements ApplicationListener {
         // Создаем игровое поле
         gameField = new GameField(levelRenderer, groundLayer);
 
-        // Создаем генератор уровней (размер поля берем из groundLayer)
-        int fieldWidth = groundLayer.getWidth();
-        int fieldHeight = groundLayer.getHeight();
-        levelGenerator = new LevelGenerator(fieldWidth, fieldHeight);
-
-        System.out.println("Level generator created with size: " + fieldWidth + "x" + fieldHeight);
-        System.out.println("useRandomLevel: " + useRandomLevel);
-        System.out.println("levelFilePath: " + levelFilePath);
-
-        // Генерируем или загружаем уровень
-        LevelGenerator.LevelData levelData;
-        if (useRandomLevel) {
-            levelData = levelGenerator.generateRandomLevel(5, 1); // 5 деревьев, 1 AI танк
-            System.out.println("Generated random level with " + levelData.getTreePositions().size() + " trees and " + levelData.getAiTankPositions().size() + " AI tanks");
-        } else {
-            try {
-                levelData = levelGenerator.loadLevelFromFile(levelFilePath);
-                System.out.println("Loaded level from file with " + levelData.getTreePositions().size() + " trees");
-                System.out.println("Tank position: " + levelData.getTankPosition());
-            } catch (IOException e) {
-                // Если файл не найден, используем случайный уровень
-                System.err.println("Не удалось загрузить уровень из файла: " + e.getMessage());
-                levelData = levelGenerator.generateRandomLevel(5, 1);
-            } catch (Exception e) {
-                System.err.println("Ошибка при загрузке уровня: " + e.getMessage());
-                e.printStackTrace();
-                levelData = levelGenerator.generateRandomLevel(5, 1);
-            }
-        }
+        // Создаем генератор уровней
+        levelGenerator = new LevelGenerator(groundLayer.getWidth(), groundLayer.getHeight());
 
         // Загружаем текстуры
-        Texture blueTankTexture = new Texture("images/tank_blue.png");
-        Texture greenTreeTexture = new Texture("images/greenTree.png");
-        bulletTexture = new Texture("images/tank_bullet.png");
+        Texture tankTexture = new Texture("images/tank_blue.png");
+        Texture treeTexture = new Texture("images/greenTree.png");
+        Texture bulletTexture = new Texture("images/tank_bullet.png");
+        TextureRegion bulletTextureRegion = new TextureRegion(bulletTexture);
+
+        // Создаем фабрику объектов
+        gameObjectFactory = new GameObjectFactory(gameField, tankTexture, treeTexture, bulletTexture, tileMovement);
+
+        // Инициализируем зависимости GameService
+        gameService.initializeDependencies(gameObjectFactory, levelGenerator, gameField, bulletTextureRegion);
 
         // Инициализируем уровень
-        gameField.initializeLevel(levelData, blueTankTexture, greenTreeTexture, bulletTexture, tileMovement);
-
-        // Получаем танк для обработчика ввода и создаем AI для остальных танков
-        List<GameEntity> entities = gameField.getGameEntities();
-        TankModel playerTankModel = null;
-        aiTanks.clear();
-        for (GameEntity entity : entities) {
-            if (entity.getModel() instanceof TankModel) {
-                TankModel tankModel = (TankModel) entity.getModel();
-                if (playerTankModel == null) {
-                    // Первый танк - игрок
-                    playerTankModel = tankModel;
-                } else {
-                    // Остальные танки - AI
-                    RandomTankAI ai = new RandomTankAI(tankModel, gameField);
-                    aiTanks.add(ai);
-                }
-            }
+        try {
+            gameService.initializeLevel(useRandomLevel, levelFilePath);
+        } catch (IOException e) {
+            System.err.println("Ошибка при инициализации уровня: " + e.getMessage());
+            e.printStackTrace();
         }
-
-        // Обработчик ввода от пользователя
-        inputHandler = new InputHandler(playerTankModel, gameField, new TextureRegion(bulletTexture));
     }
+
 
     @Override
     public void render() {
@@ -133,21 +97,21 @@ public class GameDesktopLauncher implements ApplicationListener {
         // get time passed since the last render
         float deltaTime = Gdx.graphics.getDeltaTime();
 
-        inputHandler.handleInput(deltaTime);
+        gameService.getInputHandler().handleInput(deltaTime);
 
         // Обработка AI танков
-        for (TankAI ai : aiTanks) {
+        for (TankAI ai : gameService.getAiTanks()) {
             ai.update(deltaTime);
             ai.getNextCommand();
         }
 
-        gameField.updateGameObjects(deltaTime);
+        gameService.getGameField().updateGameObjects(deltaTime);
 
-        gameField.renderLevel();
+        gameService.getGameField().renderLevel();
 
         batch.begin();
 
-        gameField.renderGameObjects(batch);
+        gameService.getGameField().renderGameObjects(batch);
 
         batch.end();
     }
@@ -175,10 +139,16 @@ public class GameDesktopLauncher implements ApplicationListener {
     }
 
     public static void main(String[] args) {
+        // Создаем Spring ApplicationContext
+        ApplicationContext context = new AnnotationConfigApplicationContext(GameConfig.class);
+
+        // Получаем GameService из контекста
+        GameService gameService = context.getBean(GameService.class);
+
         Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
         // level width: 10 tiles x 128px, height: 8 tiles x 128px
         config.setWindowedMode(1280, 1024);
-        new Lwjgl3Application(new GameDesktopLauncher(), config);
+        new Lwjgl3Application(new GameDesktopLauncher(gameService), config);
     }
 
     public void setUseRandomLevel(boolean useRandomLevel) {
@@ -190,42 +160,11 @@ public class GameDesktopLauncher implements ApplicationListener {
     }
 
     public void reloadLevel() {
-        // Перезагружаем уровень
-        Texture blueTankTexture = new Texture("images/tank_blue.png");
-        Texture greenTreeTexture = new Texture("images/greenTree.png");
-        Texture bulletTexture = new Texture("images/tank_bullet.png");
-
-        LevelGenerator.LevelData levelData;
-        if (useRandomLevel) {
-            levelData = levelGenerator.generateRandomLevel(5, 1);
-        } else {
-            try {
-                levelData = levelGenerator.loadLevelFromFile(levelFilePath);
-            } catch (IOException e) {
-                System.err.println("Не удалось загрузить уровень из файла: " + e.getMessage());
-                levelData = levelGenerator.generateRandomLevel(5, 1);
-            }
+        // Перезагружаем уровень через GameService
+        try {
+            gameService.initializeLevel(useRandomLevel, levelFilePath);
+        } catch (IOException e) {
+            System.err.println("Не удалось загрузить уровень из файла: " + e.getMessage());
         }
-
-        gameField.initializeLevel(levelData, blueTankTexture, greenTreeTexture, bulletTexture, tileMovement);
-
-        // Обновляем ссылку на танк в inputHandler и AI танки
-        List<GameEntity> entities = gameField.getGameEntities();
-        TankModel playerTankModel = null;
-        aiTanks.clear();
-        for (GameEntity entity : entities) {
-            if (entity.getModel() instanceof TankModel) {
-                TankModel tankModel = (TankModel) entity.getModel();
-                if (playerTankModel == null) {
-                    // Первый танк - игрок
-                    playerTankModel = tankModel;
-                } else {
-                    // Остальные танки - AI
-                    RandomTankAI ai = new RandomTankAI(tankModel, gameField);
-                    aiTanks.add(ai);
-                }
-            }
-        }
-        inputHandler = new InputHandler(playerTankModel, gameField, new TextureRegion(bulletTexture));
     }
 }
